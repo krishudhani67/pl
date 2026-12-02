@@ -1,140 +1,133 @@
 #include <iostream>
+#include <string>
 using namespace std;
 
-class node {
+class node{
 public:
-    int token;
+    int orderNo;
+    string pizzaName;
+    int amount;
     node* next;
 
-    node() {
+    node(){
         next = NULL;
     }
 };
 
-class CLL {
+class PizzaParlour{
 public:
     node* head;
-    int count;
-    int maximum;
 
-    CLL(int m) {
+    PizzaParlour(){
         head = NULL;
-        count = 0;
-        maximum = m;
     }
 
-    void placeOrder();
-    void serveOrder();
-    void displayOrder();
+    void insert();
+    void Delete();
+    void display();
 };
 
-void CLL::placeOrder() {
-    if (count == maximum) {
-        cout << "Order queue is full\n";
-        return;
-    }
+// 1. INSERT AT LAST
+void PizzaParlour::insert(){
 
-    node* p = new node;
-    cout << "Enter token number: ";
-    if (!(cin >> p->token)) {
-        delete p;
-        return;
-    }
+    node* temp = new node;
 
-    if (head == NULL) {
-        head = p;
-        p->next = head;
-    } else {
-        node* temp = head;
-        while (temp->next != head) {
-            temp = temp->next;
-        }
-        temp->next = p;
-        p->next = head;
-    }
+    cout<<"Enter Order Number: ";
+    cin>>temp->orderNo;
 
-    count++;
-    cout << "Order placed\n";
-}
+    cout<<"Enter Pizza Name: ";
+    cin>>temp->pizzaName;
 
-void CLL::serveOrder() {
-    if (head == NULL) {
-        cout << "No pending orders\n";
-        return;
-    }
+    cout<<"Enter Price: ";
+    cin>>temp->amount;
 
-    node* p = head;
-    cout << "Serving token " << p->token << '\n';
-
-    if (head->next == head) {
-        head = NULL;
-    } else {
-        node* temp = head;
-        while (temp->next != head) {
-            temp = temp->next;
-        }
-        head = head->next;
+    if(head == NULL){
+        head = temp;
         temp->next = head;
     }
+    else{
+        node* p = head;
 
-    delete p;
-    count--;
+        while(p->next != head){
+            p = p->next;
+        }
+
+        p->next = temp;
+        temp->next = head;
+    }
 }
 
-void CLL::displayOrder() {
-    if (head == NULL) {
-        cout << "No pending orders\n";
+// 2. DELETE AT FIRST
+void PizzaParlour::Delete(){
+
+    if(head == NULL){
+        cout<<"No orders available\n";
+        return;
+    }
+
+    node* temp = head;
+
+    // Only one node
+    if(head->next == head){
+        head = NULL;
+    }
+    else{
+        node* p = head;
+
+        while(p->next != head){
+            p = p->next;
+        }
+
+        head = head->next;
+        p->next = head;
+    }
+
+    delete temp;
+    cout<<"Order served successfully\n";
+}
+
+// 3. DISPLAY
+void PizzaParlour::display(){
+
+    if(head == NULL){
+        cout<<"No orders available\n";
         return;
     }
 
     node* p = head;
-    cout << "Pending tokens: ";
-    do {
-        cout << p->token << " ";
+
+    do{
+        cout<<p->orderNo<<"\t"
+            <<p->pizzaName<<"\t"
+            <<p->amount<<endl;
+
         p = p->next;
-    } while (p != head);
-    cout << '\n';
+
+    }while(p != head);
 }
 
-int main() {
-    int m;
-    cout << "Enter maximum number of pending orders: ";
-    if (!(cin >> m) || m <= 0) {
-        cout << "Enter a positive number\n";
-        return 1;
-    }
+int main(){
 
-    CLL C(m);
-    int choice;
+    PizzaParlour p;
+    int ch;
 
-    do {
-        cout << "\nMenu\n";
-        cout << "1. Place order\n";
-        cout << "2. Serve order\n";
-        cout << "3. Display orders\n";
-        cout << "4. Exit\n";
-        cout << "Enter choice: ";
-        if (!(cin >> choice)) {
-            break;
+    do{
+        cout<<"\n1. Place Order";
+        cout<<"\n2. Serve Order";
+        cout<<"\n3. Display Orders";
+        cout<<"\n4. Exit";
+        cout<<"\nEnter choice: ";
+        cin>>ch;
+
+        switch(ch){
+            case 1: p.insert(); break;
+            case 2: p.Delete(); break;
+            case 3: p.display(); break;
+            case 4: break;
+            default: cout<<"Invalid choice\n";
         }
 
-        switch (choice) {
-            case 1:
-                C.placeOrder();
-                break;
-            case 2:
-                C.serveOrder();
-                break;
-            case 3:
-                C.displayOrder();
-                break;
-            case 4:
-                cout << "Exiting\n";
-                break;
-            default:
-                cout << "Invalid choice\n";
-        }
-    } while (choice != 4);
+    }while(ch != 4);
 
     return 0;
 }
