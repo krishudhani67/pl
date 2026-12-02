@@ -1,268 +1,275 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
-class node {
+class node{
 public:
-    int id;
-    string name;
-    string company;
-    float offer;
+    int seat;
     node* next;
 
-    node() {
+    node(){
         next = NULL;
-    }
-
-    void read() {
-        cout << "Enter student ID: ";
-        cin >> id;
-        cout << "Enter name: ";
-        cin >> name;
-        cout << "Enter company: ";
-        cin >> company;
-        cout << "Enter package in LPA: ";
-        cin >> offer;
-    }
-
-    void show() {
-        cout << id << " | " << name << " | "
-             << company << " | " << offer << " LPA\n";
     }
 };
 
-class student {
+class railway{
 public:
     node* head;
 
-    student() {
+    railway(){
         head = NULL;
     }
 
-    void insert_at_first();
+    void insert_at_begin();
     void insert_at_last();
+    void insert_in_between();
     void delete_at_first();
     void delete_at_last();
-    void delete_at_position();
+    void delete_at_between();
     void search();
     void update();
-    void sort();
     void display();
 };
 
-void student::insert_at_first() {
-    node* n = new node;
-    n->read();
+// 1. INSERT AT BEGINNING
+void railway::insert_at_begin(){
 
-    n->next = head;
-    head = n;
+    node* temp = new node;
+
+    cout<<"Enter Seat Number: ";
+    cin>>temp->seat;
+
+    temp->next = head;
+    head = temp;
 }
 
-void student::insert_at_last() {
-    node* n = new node;
-    n->read();
+// 2. INSERT AT LAST
+void railway::insert_at_last(){
 
-    if (head == NULL) {
-        head = n;
+    node* temp = new node;
+
+    cout<<"Enter Seat Number: ";
+    cin>>temp->seat;
+
+    if(head == NULL){
+        head = temp;
+        return;
+    }
+
+    node* p = head;
+
+    while(p->next != NULL){
+        p = p->next;
+    }
+
+    p->next = temp;
+}
+
+// 3. INSERT IN BETWEEN
+void railway::insert_in_between(){
+
+    int val;
+    cout<<"Enter seat after which to insert: ";
+    cin>>val;
+
+    node* p = head;
+
+    while(p != NULL && p->seat != val){
+        p = p->next;
+    }
+
+    if(p == NULL){
+        cout<<"Seat not found\n";
+        return;
+    }
+
+    node* temp = new node;
+
+    cout<<"Enter new seat: ";
+    cin>>temp->seat;
+
+    temp->next = p->next;
+    p->next = temp;
+}
+
+// 4. DELETE FIRST
+void railway::delete_at_first(){
+
+    if(head == NULL){
+        cout<<"List is empty\n";
         return;
     }
 
     node* temp = head;
-    while (temp->next != NULL) {
-        temp = temp->next;
-    }
-    temp->next = n;
-}
 
-void student::delete_at_first() {
-    if (head == NULL) {
-        cout << "List is empty\n";
-        return;
-    }
-
-    node* temp = head;
     head = head->next;
     delete temp;
 }
 
-void student::delete_at_last() {
-    if (head == NULL) {
-        cout << "List is empty\n";
+// 5. DELETE LAST
+void railway::delete_at_last(){
+
+    if(head == NULL){
+        cout<<"List is empty\n";
         return;
     }
 
-    if (head->next == NULL) {
+    if(head->next == NULL){
         delete_at_first();
         return;
     }
 
-    // Stop at the second-last node.
-    node* temp = head;
-    while (temp->next->next != NULL) {
-        temp = temp->next;
+    node* p = head;
+
+    while(p->next->next != NULL){
+        p = p->next;
     }
 
-    delete temp->next;
-    temp->next = NULL;
+    delete p->next;
+    p->next = NULL;
 }
 
-// Delete the student whose ID matches the entered key.
-void student::delete_at_position() {
-    if (head == NULL) {
-        cout << "List is empty\n";
+// 6. DELETE IN BETWEEN
+void railway::delete_at_between(){
+
+    int pos;
+    cout<<"Enter position: ";
+    cin>>pos;
+
+    if(pos <= 0 || head == NULL){
+        cout<<"Invalid position\n";
         return;
     }
 
-    int key;
-    cout << "Enter student ID to delete: ";
-    cin >> key;
-
-    if (head->id == key) {
+    if(pos == 1){
         delete_at_first();
-        cout << "Record deleted\n";
         return;
     }
 
-    node* temp = head;
-    while (temp->next != NULL) {
-        if (temp->next->id == key) {
-            node* target = temp->next;
-            temp->next = target->next;
-            delete target;
-            cout << "Record deleted\n";
-            return;
-        }
-        temp = temp->next;
+    node* p = head;
+
+    for(int i=1; i<pos-1 && p!=NULL; i++){
+        p = p->next;
     }
 
-    cout << "ID not found\n";
-}
-
-void student::search() {
-    int key;
-    cout << "Enter student ID to search: ";
-    cin >> key;
-
-    node* temp = head;
-    while (temp != NULL) {
-        if (temp->id == key) {
-            cout << "ID | Name | Company | Package\n";
-            temp->show();
-            return;
-        }
-        temp = temp->next;
-    }
-
-    cout << "ID not found\n";
-}
-
-void student::update() {
-    int key;
-    cout << "Enter student ID to update: ";
-    cin >> key;
-
-    node* temp = head;
-    while (temp != NULL) {
-        if (temp->id == key) {
-            cout << "Enter updated details\n";
-            temp->read();
-            cout << "Record updated\n";
-            return;
-        }
-        temp = temp->next;
-    }
-
-    cout << "ID not found\n";
-}
-
-void student::sort() {
-    if (head == NULL) {
-        cout << "List is empty\n";
+    if(p == NULL || p->next == NULL){
+        cout<<"Invalid position\n";
         return;
     }
 
-    for (node* p = head; p != NULL; p = p->next) {
-        for (node* q = p->next; q != NULL; q = q->next) {
-            if (q->offer > p->offer) {
-                // Move all four fields together.
-                int tempId = p->id;
-                p->id = q->id;
-                q->id = tempId;
+    node* temp = p->next;
 
-                string tempName = p->name;
-                p->name = q->name;
-                q->name = tempName;
-
-                string tempCompany = p->company;
-                p->company = q->company;
-                q->company = tempCompany;
-
-                float tempOffer = p->offer;
-                p->offer = q->offer;
-                q->offer = tempOffer;
-            }
-        }
-    }
-
-    cout << "Sorted by package, highest first\n";
-    display();
+    p->next = temp->next;
+    delete temp;
 }
 
-void student::display() {
-    if (head == NULL) {
-        cout << "List is empty\n";
+// 7. SEARCH
+void railway::search(){
+
+    int val;
+    cout<<"Enter seat to search: ";
+    cin>>val;
+
+    node* p = head;
+    int pos = 1;
+
+    while(p != NULL){
+
+        if(p->seat == val){
+            cout<<"Seat found at position: "<<pos<<endl;
+            return;
+        }
+
+        p = p->next;
+        pos++;
+    }
+
+    cout<<"Seat not found\n";
+}
+
+// 8. UPDATE
+void railway::update(){
+
+    int val;
+    cout<<"Enter seat to update: ";
+    cin>>val;
+
+    node* p = head;
+
+    while(p != NULL){
+
+        if(p->seat == val){
+
+            cout<<"Enter new seat number: ";
+            cin>>p->seat;
+
+            cout<<"Seat updated successfully\n";
+            return;
+        }
+
+        p = p->next;
+    }
+
+    cout<<"Seat not found\n";
+}
+
+// 9. DISPLAY
+void railway::display(){
+
+    if(head == NULL){
+        cout<<"List is empty\n";
         return;
     }
 
-    cout << "ID | Name | Company | Package\n";
+    node* p = head;
 
-    node* temp = head;
-    while (temp != NULL) {
-        temp->show();
-        temp = temp->next;
+    cout<<"Reserved Seats: ";
+
+    while(p != NULL){
+        cout<<p->seat<<" ";
+        p = p->next;
     }
+
+    cout<<endl;
 }
 
-int main() {
-    student s;
-    int choice;
+// MAIN FUNCTION
+int main(){
 
-    do {
-        cout << "\n--- Placement Information System ---\n";
-        cout << "1. Insert at first\n";
-        cout << "2. Insert at last\n";
-        cout << "3. Display all students\n";
-        cout << "4. Search by ID\n";
-        cout << "5. Update by ID\n";
-        cout << "6. Sort by package\n";
-        cout << "7. Delete first student\n";
-        cout << "8. Delete last student\n";
-        cout << "9. Delete by ID\n";
-        cout << "10. Exit\n";
-        cout << "Enter choice: ";
+    railway R;
+    int ch;
 
-        if (!(cin >> choice)) {
-            break;
+    do{
+        cout<<"\n===== RAILWAY RESERVATION =====\n";
+        cout<<"1. Insert at beginning\n";
+        cout<<"2. Insert at last\n";
+        cout<<"3. Insert in between\n";
+        cout<<"4. Delete first\n";
+        cout<<"5. Delete last\n";
+        cout<<"6. Delete at position\n";
+        cout<<"7. Search\n";
+        cout<<"8. Update\n";
+        cout<<"9. Display\n";
+        cout<<"10. Exit\n";
+        cout<<"Enter choice: ";
+        cin>>ch;
+
+        switch(ch){
+
+            case 1: R.insert_at_begin(); break;
+            case 2: R.insert_at_last(); break;
+            case 3: R.insert_in_between(); break;
+            case 4: R.delete_at_first(); break;
+            case 5: R.delete_at_last(); break;
+            case 6: R.delete_at_between(); break;
+            case 7: R.search(); break;
+            case 8: R.update(); break;
+            case 9: R.display(); break;
+            case 10: break;
+
+            default: cout<<"Invalid choice\n";
         }
 
-        switch (choice) {
-            case 1:  s.insert_at_first();    break;
-            case 2:  s.insert_at_last();     break;
-            case 3:  s.display();            break;
-            case 4:  s.search();             break;
-            case 5:  s.update();             break;
-            case 6:  s.sort();               break;
-            case 7:  s.delete_at_first();    break;
-            case 8:  s.delete_at_last();     break;
-            case 9:  s.delete_at_position(); break;
-            case 10: cout << "Exiting\n";    break;
-            default: cout << "Invalid choice\n";
-        }
-    } while (choice != 10);
-
-    while (s.head != NULL) {
-        s.delete_at_first();
-    }
+    }while(ch != 10);
 
     return 0;
 }
